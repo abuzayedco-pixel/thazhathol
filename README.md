@@ -27,6 +27,14 @@ https://developers.google.com/apps-script/guides/web
 https://developers.google.com/apps-script/guides/html
 https://developers.google.com/apps-script/guides/bound
 
+## 3a. Host on Cloudflare Pages (own domain, full working site)
+1. Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git > choose this GitHub repo.
+2. Build settings: Framework preset **None**, Build command **(leave empty)**, Build output directory **website**. Save and Deploy. The `functions/api.js` file is picked up automatically and replaces server.mjs.
+3. Until step 4 the site runs in preview mode (design only; forms say Preview only).
+4. After Apps Script is deployed (section 2) and `PROXY_SECRET` is set in its Script properties: Pages project > Settings > Variables and Secrets > add **APPS_SCRIPT_URL** (the /exec URL) and **PROXY_SECRET** (same secret, type Secret) for Production. Then Deployments > Retry deployment.
+5. Pages project > Custom domains > Set up a custom domain > enter your domain. With the domain's DNS already on Cloudflare this is automatic, including HTTPS.
+6. Optional: Security > WAF > Rate limiting rule on path /api for stronger spam protection.
+
 ## 3. Optional — your own domain and a Node.js host
 A static-only host (e.g. GitHub Pages) does not supply the secure backend proxy; use the Google-hosted URL above or a Node.js service. A local preview does not make the website live on the internet.
 
