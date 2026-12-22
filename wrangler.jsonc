@@ -1,0 +1,15 @@
+{
+  // Cloudflare Workers config. Secrets APPS_SCRIPT_URL and PROXY_SECRET are set in the
+  // Cloudflare dashboard (Settings > Variables and Secrets), never in this file.
+  "name": "thazhathol",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./website",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

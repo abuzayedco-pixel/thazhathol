@@ -27,13 +27,14 @@ https://developers.google.com/apps-script/guides/web
 https://developers.google.com/apps-script/guides/html
 https://developers.google.com/apps-script/guides/bound
 
-## 3a. Host on Cloudflare Pages (own domain, full working site)
-1. Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git > choose this GitHub repo.
-2. Build settings: Framework preset **None**, Build command **(leave empty)**, Build output directory **website**. Save and Deploy. The `functions/api.js` file is picked up automatically and replaces server.mjs.
-3. Until step 4 the site runs in preview mode (design only; forms say Preview only).
-4. After Apps Script is deployed (section 2) and `PROXY_SECRET` is set in its Script properties: Pages project > Settings > Variables and Secrets > add **APPS_SCRIPT_URL** (the /exec URL) and **PROXY_SECRET** (same secret, type Secret) for Production. Then Deployments > Retry deployment.
-5. Pages project > Custom domains > Set up a custom domain > enter your domain. With the domain's DNS already on Cloudflare this is automatic, including HTTPS.
-6. Optional: Security > WAF > Rate limiting rule on path /api for stronger spam protection.
+## 3a. Host on Cloudflare Workers (own domain, full working site)
+The repo includes `wrangler.jsonc` and `worker/index.js`: the Worker serves `website/` and handles POST /api via `functions/api.js` (replaces server.mjs; the secret stays on Cloudflare).
+1. Cloudflare dashboard > Workers & Pages > Create > Import a repository > choose this GitHub repo. Build command empty; deploy command `npx wrangler deploy`. Every push to main redeploys.
+2. Until step 3 the site runs in preview mode (design only; forms say Preview only).
+3. After Apps Script is deployed (section 2) with `PROXY_SECRET` in its Script properties: Worker > Settings > Variables and Secrets > add **APPS_SCRIPT_URL** and **PROXY_SECRET**, both as type **Secret**. Deploy.
+4. Worker > Settings > Domains & Routes > Add > Custom domain > enter your domain (DNS on Cloudflare: HTTPS automatic).
+5. Optional: Security > WAF > rate-limiting rule on path /api.
+(Cloudflare Pages also works: build output directory `website`; functions/api.js is used automatically.)
 
 ## 3. Optional — your own domain and a Node.js host
 A static-only host (e.g. GitHub Pages) does not supply the secure backend proxy; use the Google-hosted URL above or a Node.js service. A local preview does not make the website live on the internet.
