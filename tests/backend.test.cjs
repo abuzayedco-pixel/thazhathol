@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),crypto=require('node:crypto');
+const code=fs.readFileSync('apps-script/Code.gs','utf8');
+const db={},cache=new Map(),mail=[],alerts=[];let active='',row=2;
+function ss(n){return {getLastRow:()=>db[n].length,getMaxRows:()=>1000,getName:()=>n,getRange:(r,c,h,w)=>({getDisplayValues:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>String(db[n][r+i-1]?.[c+j-1]??''))),setValues:values=>{for(let i=0;i<h;i++){db[n][r+i-1]??=[];for(let j=0;j<w;j++)db[n][r+i-1][c+j-1]=values[i][j]}},setValue:v=>{db[n][r-1]??=[];db[n][r-1][c-1]=v}})}}
+const ui={ButtonSet:{YES_NO:'yn'},Button:{YES:'yes'},alert:(s)=>{alerts.push(s);return 'yes'}};
+const c=vm.createContext({console,Date,JSON,Map,Set,Utilities:{getUuid:()=>crypto.randomUUID(),DigestAlgorithm:{SHA_256:'SHA-256'},computeDigest:(a,v)=>crypto.createHash('sha256').update(v).digest(),base64EncodeWebSafe:v=>Buffer.from(v).toString('base64url')},CacheService:{getScriptCache:()=>({get:k=>cache.get(k)||null,put:(k,v)=>cache.set(k,v),remove:k=>cache.delete(k)})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},SpreadsheetApp:{openById:()=>({getSheetByName:ss}),getActiveSpreadsheet:()=>({getId:()=> '1y8UtbBMYtoCNjv7OVVQAohr3cB8uL4BZQjxLdmElmVw',getActiveSheet:()=>ss(active),getActiveRange:()=>({getNumRows:()=>1,getRow:()=>row})}),getUi:()=>ui},Session:{getActiveUser:()=>({getEmail:()=> 'committee@example.invalid'})},MailApp:{sendEmail:(...a)=>mail.push(a)},PropertiesService:{getScriptProperties:()=>({getProperty:()=>null})}});
+vm.runInContext(code,c);const headers=vm.runInContext('HEADERS',c);for(const [n,h] of Object.entries(headers))db[n]=[Array.from(h)];
+const branch=vm.runInContext('BRANCHES[0]',c);const call=(action,payload)=>c.api(action,payload);
+db['Master Family Tree'].push(['B001',branch,'Ancestor','പൂർവികൻ','','','','','Source','Approved','Yes','',''],['PENDING',branch,'PRIVATE Pending','സ്വകാര്യം','B001','','','','Source','Pending','No','',''],['NO',branch,'PRIVATE no consent','സ്വകാര്യം','B001','','','','Source','Approved','No','','']);
+assert.equal(call('tree',{}).length,1);assert.throws(()=>call('update',{token:'bad'}),/Session expired/);
+let registration=call('register',{en:'Simulated member',ml:'പരീക്ഷണം',email:'member@example.invalid',branch,role:'Founding Member',consent:true,notes:'test'});
+assert.match(registration.id,/^R-/);assert.equal(db.Registrations[1][11],'Pending');assert.throws(()=>call('register',{en:'Simulated member',email:'member@example.invalid',branch,role:'Founding Member',consent:true}),/already exists/);
+db.Registrations[1][11]='Approved';active='Registrations';c.approveRegistration_();const member=db['Approved Members'][1];assert.equal(member[7],'Active');assert.equal(mail.length,1);assert.equal(db['Approval History'].length,2);
+call('requestCode',{memberId:member[0],email:member[5]});assert.equal(mail.length,2);const otp=mail[1][2].match(/code is (\d{6})/)[1];
+assert.throws(()=>call('verifyCode',{memberId:member[0],email:member[5],code:otp==='000000'?'999999':'000000'}),/Invalid/);
+const login=call('verifyCode',{memberId:member[0],email:member[5],code:otp});assert.ok(login.token);
+assert.throws(()=>call('verifyCode',{memberId:member[0],email:member[5],code:otp}),/Invalid/);
+const update=call('update',{token:login.token,operation:'Add',branch,en:'Child',ml:'കുട്ടി',parent:'B001',consent:true,publish:true,notes:'Mock evidence'});assert.match(update.id,/^U-/);assert.equal(db['Family Tree Updates'][1][14],'Pending');assert.equal(call('tree',{}).length,1);
+db['Family Tree Updates'][1][14]='Approved';active='Family Tree Updates';c.approveUpdate_();assert.equal(db['Master Family Tree'].length,5);assert.equal(call('tree',{}).length,2);assert.equal(call('tree',{}).find(x=>x.en==='Child').parent,'B001');assert.equal(db['Approval History'].length,3);
+member[7]='Suspended';assert.throws(()=>call('update',{token:login.token,operation:'Add'}),/Session expired/);
+assert.ok(!JSON.stringify(call('tree',{})).includes('PRIVATE'));
+console.log('PASS: approved-only public tree, deny unauthenticated update, registration and duplicate prevention, approval, mocked email OTP (wrong/reuse rejected), pending update, approval publishing, suspension, privacy.');
