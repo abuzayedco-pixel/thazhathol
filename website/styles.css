@@ -8,3 +8,69 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}.brand img{
 @font-face{font-family:'Noto Sans Malayalam';src:url('NotoSansMalayalam-Regular.ttf') format('truetype');font-weight:400 500;font-style:normal;font-display:swap}
 @font-face{font-family:'Noto Sans Malayalam';src:url('NotoSansMalayalam-Bold.ttf') format('truetype');font-weight:600 900;font-style:normal;font-display:swap}
 html[lang=ml] button,html[lang=ml] input,html[lang=ml] select,html[lang=ml] textarea{font-family:'Noto Sans Malayalam','Nirmala UI',sans-serif}
+
+/* ── Polish v1: finishing touches only; approved colours, fonts and layout unchanged. ── */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#ecd9a8;color:var(--green)}
+input[type=checkbox],input[type=radio]{accent-color:var(--green)}
+/* Header: stays in view, soft shadow, thin gold base line */
+header{position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.18);border-bottom:1px solid rgba(198,163,91,.35)}
+nav a{opacity:.88;transition:opacity .2s;padding-bottom:5px;border-bottom:2px solid transparent}
+nav a:hover,nav a.active{opacity:1}
+nav a:hover{border-bottom-color:rgba(198,163,91,.55)}
+nav a.active{border-bottom-color:#c6a35b}
+.lang{transition:background .2s,color .2s}
+.lang:hover{background:#c6a35b;color:var(--green)}
+/* Buttons: consistent shape, gentle hover */
+.cta,.action{border-radius:8px;transition:background .2s,transform .2s,box-shadow .2s}
+.cta{box-shadow:0 6px 18px rgba(7,60,44,.18)}
+.cta:hover,.action:hover{background:#0b5340;transform:translateY(-1px);box-shadow:0 6px 16px rgba(7,60,44,.22)}
+.cta:active,.action:active{transform:none}
+/* Cards: soft depth and a light lift on hover */
+.branch,.panel,.formwrap,.person{box-shadow:0 1px 2px rgba(7,60,44,.04),0 6px 18px rgba(7,60,44,.05)}
+.branch{border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:transform .2s,box-shadow .2s,background .2s}
+.branch:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(7,60,44,.10)}
+.panel,.formwrap{border-radius:12px}
+.inside-banner{border-radius:12px;padding:38px 24px 34px}
+.inside-banner p{max-width:640px;margin-left:auto;margin-right:auto}
+/* Form fields: taller, rounder, gold focus glow */
+input,select,.formwrap textarea{border-radius:6px;padding:11px 12px;transition:border-color .2s,box-shadow .2s}
+.formwrap input:focus,.formwrap select:focus,.formwrap textarea:focus,.search-tools input:focus,.search-tools select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(167,122,36,.18)}
+/* Expandable tree rows: gold chevron instead of the default triangle */
+.archive details{border-radius:8px;transition:box-shadow .2s}
+.archive details[open]{box-shadow:0 6px 18px rgba(7,60,44,.06)}
+.archive summary{list-style:none;display:flex;align-items:center;gap:10px}
+.archive summary::-webkit-details-marker{display:none}
+.archive summary::before{content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg);transition:transform .2s;margin:0 4px}
+.archive details[open]>summary::before{transform:rotate(45deg)}
+/* Footer: gold hairline and refined lettering */
+footer{border-top:3px solid var(--gold);letter-spacing:2px;font-size:14px;padding:28px 24px}
+html[lang=ml] footer{letter-spacing:0}
+
+@media(max-width:760px){
+ /* Compact header: logo + language on one row, menu as one swipeable row */
+ header{padding:10px 4% 0;gap:8px 10px;flex-wrap:wrap}
+ .brand{font-size:15px;letter-spacing:.5px;gap:9px}
+ .brand img{width:40px;height:40px}
+ .lang{padding:6px 12px;font-size:14px}
+ nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:6px 2px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ nav::-webkit-scrollbar{display:none}
+ nav a{white-space:nowrap;flex:none;font-size:14px}
+ /* Hero */
+ .hero{padding:24px 6% 30px}
+ .hero img{width:190px}
+ .cta{width:100%;max-width:360px;padding:14px 20px;font-size:17px}
+ /* Mission: statement on top, the two figures side by side beneath */
+ .mission{grid-template-columns:1fr 1fr;gap:14px 0;padding:22px 6%}
+ .mission>div:nth-child(2){grid-column:1/-1;order:-1;border-left:0;padding-bottom:14px;border-bottom:1px solid rgba(167,122,36,.45)}
+ .mission>div:first-child{border-left:0}
+ .mission h2{font-size:24px;overflow-wrap:normal}
+ .mission .metric{font-size:30px}
+ /* Branch cards: last odd card centred across both columns */
+ .tree{gap:12px}
+ .tree .branch:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+ .inside-banner{padding:28px 18px 24px}
+ .section-actions .action{flex:1 1 100%;max-width:360px}
+}
+.metric,.mission .metric{line-height:1.05;margin-bottom:6px}
