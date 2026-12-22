@@ -79,3 +79,8 @@ html[lang=ml] footer{letter-spacing:0}
 footer{position:relative}
 .credit{position:absolute;right:16px;bottom:7px;font:10px/1.2 Arial,sans-serif;letter-spacing:.4px;color:inherit;text-decoration:none;opacity:.5;transition:opacity .2s}
 .credit:hover,.credit:focus-visible{opacity:1;text-decoration:underline}
+
+/* Registration closed: register/update buttons show Coming soon */
+html.reg-closed [data-go=register],html.reg-closed [data-go=update],html.reg-closed [data-register-branch]{cursor:default;opacity:.72;transform:none!important;box-shadow:none!important;background:#3f6a5c}
+html.reg-closed [data-go=register]::after,html.reg-closed [data-go=update]::after,html.reg-closed [data-register-branch]::after{content:" \00B7  Coming soon";font-size:.85em;color:#e9d29a}
+html.reg-closed[lang=ml] [data-go=register]::after,html.reg-closed[lang=ml] [data-go=update]::after,html.reg-closed[lang=ml] [data-register-branch]::after{content:" \00B7  ഉടൻ"}

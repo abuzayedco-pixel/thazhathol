@@ -1,4 +1,8 @@
 'use strict';
+// Registration & tree updates: false = show 'Coming soon'. Set true once Apps Script + secrets are live.
+const REGISTRATION_OPEN=window.THAZHATHOL_REGISTRATION_OPEN??false;
+document.documentElement.classList?.toggle('reg-closed',!REGISTRATION_OPEN);
+const closedTarget=a=>!REGISTRATION_OPEN&&(a.dataset.registerBranch||a.dataset.go==='register'||a.dataset.go==='update');
 const branches=['Kunjabdulla Haji (Vendor)','Kunjippathu – Chaliyott Meethal','Kunjayisha – Puthanpurayil','Mariyam – Thattankuni','Kadeesha – Chevidammal','Thithiyumma – Edoli','Fathima – Palappoyil'];
 const keys=['home','heritage','tree','directory','records','community','register','update'];
 const data={
@@ -64,13 +68,14 @@ function showPage(){
  if(page==='community')content=grid(panel(d.mission,d.goal,btn(d.register,'register')),soon(tr('Events and announcements','പരിപാടികളും അറിയിപ്പുകളും')),soon(tr('Committee and initiatives','കമ്മിറ്റിയും പ്രവർത്തനങ്ങളും')));
  if(page==='register')content=regForm();
  if(page==='update')content=updateForm();
+ if(!REGISTRATION_OPEN&&(page==='register'||page==='update')){$('pageExtra').innerHTML=grid(panel(tr('Coming soon','ഉടൻ ലഭ്യമാകും'),tr('Founding member registration and family tree updates will open shortly. Please check back soon.','സ്ഥാപക അംഗത്വ രജിസ്ട്രേഷനും കുടുംബവൃക്ഷ പുതുക്കലും ഉടൻ ആരംഭിക്കും. ദയവായി വീണ്ടും സന്ദർശിക്കുക.'),btn(d.nav[2],'tree')));return}
  $('pageExtra').innerHTML=content;
  if(page==='directory'){$('search').oninput=results;$('filter').onchange=results;results()}
  if(page==='register')$('registerForm').onsubmit=e=>{e.preventDefault();const f=e.target;runButton(f.querySelector('button[type=submit]'),async()=>{const r=await rpc('register',formData(f));f.reset();message(tr('Registration submitted for review. Reference: ','അപേക്ഷ പരിശോധനയ്ക്കായി സമർപ്പിച്ചു. രേഖ നമ്പർ: ')+r.id)})};
  if(page==='update'&&!token){const f=$('loginForm');$('sendCode').onclick=()=>{if(!f.elements.memberId.reportValidity()||!f.elements.email.reportValidity())return;runButton($('sendCode'),async()=>{await rpc('requestCode',formData(f));$('codeArea').hidden=false;f.elements.code.required=true;message(tr('If your membership is active, a code was sent to your registered email.','അംഗത്വം സജീവമാണെങ്കിൽ രജിസ്റ്റർ ചെയ്ത ഇമെയിലിലേക്ക് കോഡ് അയച്ചിട്ടുണ്ട്.'))})};f.onsubmit=e=>{e.preventDefault();runButton(f.querySelector('button[type=submit]'),async()=>{const r=await rpc('verifyCode',formData(f));token=r.token;showPage()})}}
  if(page==='update'&&token){const f=$('updateForm');$('operation').onchange=()=>{const correction=$('operation').value==='Correction';$('targetArea').hidden=!correction;f.elements.person.required=correction;f.elements.parent.required=!correction};$('signout').onclick=()=>{token='';showPage()};f.onsubmit=e=>{e.preventDefault();runButton(f.querySelector('button[type=submit]'),async()=>{const r=await rpc('update',{...formData(f),token});f.reset();$('operation').onchange();message(tr('Update submitted for review. Reference: ','വിവരങ്ങൾ പരിശോധനയ്ക്കായി സമർപ്പിച്ചു. രേഖ നമ്പർ: ')+r.id)})}}
 }
-document.addEventListener('click',e=>{const a=e.target.closest('[data-go],[data-branch],[data-register-branch]');if(!a)return;e.preventDefault();if(a.dataset.branch){branchOpen=a.dataset.branch;go('tree',false);const el=$('branch-'+branchOpen);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}}else if(a.dataset.registerBranch){regBranch=a.dataset.registerBranch;go('register')}else{if(a.dataset.go==='register')regBranch='';go(a.dataset.go)}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go],[data-branch],[data-register-branch]');if(!a)return;e.preventDefault();if(closedTarget(a))return;if(a.dataset.branch){branchOpen=a.dataset.branch;go('tree',false);const el=$('branch-'+branchOpen);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}}else if(a.dataset.registerBranch){regBranch=a.dataset.registerBranch;go('register')}else{if(a.dataset.go==='register')regBranch='';go(a.dataset.go)}});
 $('lang').onclick=()=>{l=l==='en'?'ml':'en';try{localStorage.setItem('thazhathol-language',l)}catch{}render()};
 window.addEventListener('hashchange',()=>go(location.hash.slice(1),false));
 if(keys.includes(location.hash.slice(1)))page=location.hash.slice(1);
