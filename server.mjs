@@ -14,8 +14,8 @@ if(existsSync(path.join(root,'.env'))){
 const url=process.env.APPS_SCRIPT_URL||'',secret=process.env.PROXY_SECRET||'',port=Number(process.env.PORT||8080);
 if(url&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))throw Error('APPS_SCRIPT_URL must be the deployed Google Apps Script /exec URL.');
 if(url&&secret.length<32)throw Error('Set PROXY_SECRET to the same 32+ character secret in Apps Script project properties.');
-const files={'/':'index.html','/index.html':'index.html','/styles.css':'styles.css','/app.js':'app.js','/emblem.png':'emblem.png','/NotoSansMalayalam-Regular.ttf':'NotoSansMalayalam-Regular.ttf','/NotoSansMalayalam-Bold.ttf':'NotoSansMalayalam-Bold.ttf'};
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.ttf':'font/ttf'};
+const files={'/':'index.html','/index.html':'index.html','/styles.css':'styles.css','/app.js':'app.js','/emblem.png':'emblem.png','/NotoSansMalayalam-Regular.ttf':'NotoSansMalayalam-Regular.ttf','/NotoSansMalayalam-Bold.ttf':'NotoSansMalayalam-Bold.ttf','/favicon.ico':'favicon.ico','/favicon-32.png':'favicon-32.png','/apple-touch-icon.png':'apple-touch-icon.png','/icon-192.png':'icon-192.png','/icon-512.png':'icon-512.png','/og-image.png':'og-image.png','/site.webmanifest':'site.webmanifest'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.ttf':'font/ttf','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 const actions=new Set(['tree','register','requestCode','verifyCode','update']);
 const hit=new Map();
 function rate(ip){const now=Date.now(),v=hit.get(ip);if(!v||now-v.start>60000){hit.set(ip,{start:now,n:1});return true}return ++v.n<=30}

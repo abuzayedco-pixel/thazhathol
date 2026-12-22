@@ -1,0 +1,13 @@
+{
+  "name": "Thazhathol Family",
+  "short_name": "Thazhathol",
+  "description": "Eleven Generations. Seven Branches. One Family. History in the Making.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6eb",
+  "theme_color": "#073c2c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
